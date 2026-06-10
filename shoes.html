@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gusdara Shoes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink:   #FF2D7A;
+      --yellow: #FFE600;
+      --blue:   #00C4FF;
+      --purple: #1A0033;
+      --white:  #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--purple);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ───── NAVBAR ───── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 36px;
+      background: rgba(26,0,51,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none;
+    }
+    .brand-logo {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; color: var(--purple);
+      box-shadow: 0 0 16px rgba(255,45,122,0.6);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* hamburger button */
+    .menu-btn {
+      width: 54px; height: 54px;
+      background: linear-gradient(135deg, var(--pink), var(--blue));
+      border: none; border-radius: 14px;
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 5px;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 20px rgba(0,196,255,0.4);
+    }
+    .menu-btn:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(255,45,122,0.7); }
+    .menu-btn span {
+      display: block; width: 22px; height: 2.5px;
+      background: var(--white); border-radius: 2px;
+      transition: all .35s;
+    }
+    .menu-btn.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .menu-btn.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    /* ───── FULL-SCREEN MENU OVERLAY ───── */
+    .overlay {
+      position: fixed; inset: 0; z-index: 90;
+      background: linear-gradient(135deg, rgba(26,0,51,0.97), rgba(255,45,122,0.18));
+      backdrop-filter: blur(20px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .overlay-inner {
+      text-align: center;
+      transform: translateY(40px);
+      transition: transform .4s;
+    }
+    .overlay.open .overlay-inner { transform: translateY(0); }
+
+    .overlay-menu { list-style: none; }
+    .overlay-menu li {
+      margin: 20px 0;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .3s, transform .3s;
+    }
+    .overlay.open .overlay-menu li:nth-child(1) { opacity:1; transform:translateY(0); transition-delay:.1s; }
+    .overlay.open .overlay-menu li:nth-child(2) { opacity:1; transform:translateY(0); transition-delay:.18s; }
+    .overlay.open .overlay-menu li:nth-child(3) { opacity:1; transform:translateY(0); transition-delay:.26s; }
+    .overlay.open .overlay-menu li:nth-child(4) { opacity:1; transform:translateY(0); transition-delay:.34s; }
+
+    .overlay-menu a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 8vw, 72px);
+      letter-spacing: 4px;
+      text-decoration: none;
+      color: var(--white);
+      transition: color .2s, text-shadow .2s;
+      display: inline-block;
+    }
+    .overlay-menu a:hover {
+      color: var(--yellow);
+      text-shadow: 0 0 30px rgba(255,230,0,0.7);
+    }
+    .overlay-menu .badge {
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px; font-weight: 700;
+      background: var(--pink); color: #fff;
+      padding: 2px 8px; border-radius: 20px;
+      vertical-align: super; margin-left: 6px;
+      letter-spacing: 1px;
+    }
+
+    .overlay-socials {
+      margin-top: 40px;
+      display: flex; gap: 20px; justify-content: center;
+    }
+    .soc-pill {
+      padding: 10px 22px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50px;
+      text-decoration: none; color: var(--white);
+      font-size: 13px; font-weight: 600; letter-spacing: 1px;
+      transition: background .2s, border-color .2s;
+    }
+    .soc-pill:hover { background: var(--pink); border-color: var(--pink); }
+
+    .overlay-tagline {
+      margin-top: 30px;
+      font-size: 13px; color: rgba(255,255,255,0.4);
+      letter-spacing: 3px; text-transform: uppercase;
+    }
+
+    /* ───── HERO ───── */
+    #home {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding-top: 80px;
+    }
+
+    /* animated starfield */
+    .stars {
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(255,45,122,0.07) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(0,196,255,0.07) 0%, transparent 50%);
+    }
+    .star {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: #fff; border-radius: 50%;
+      animation: twinkle 3s infinite alternate;
+    }
+    @keyframes twinkle { from { opacity:.2; } to { opacity:1; transform: scale(1.5); } }
+
+    /* Globe */
+    .globe-wrap {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      padding: 0 20px;
+    }
+    .globe {
+      width: min(360px, 80vw); height: min(360px, 80vw);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(255,255,255,0.12) 0%, transparent 50%),
+        linear-gradient(160deg, #00C4FF 0%, #1A0033 40%, #FF2D7A 100%);
+      box-shadow:
+        0 0 80px rgba(0,196,255,0.4),
+        0 0 160px rgba(255,45,122,0.25),
+        inset 0 0 60px rgba(0,0,0,0.4);
+      position: relative;
+      animation: globeSpin 20s linear infinite;
+      overflow: hidden;
+    }
+    @keyframes globeSpin {
+      from { box-shadow: 0 0 80px rgba(0,196,255,0.4), 0 0 160px rgba(255,45,122,0.25), inset 0 0 60px rgba(0,0,0,0.4); }
+      50%  { box-shadow: 0 0 100px rgba(255,45,122,0.5), 0 0 180px rgba(0,196,255,0.3), inset 0 0 60px rgba(0,0,0,0.4); }
+      to   { box-shadow: 0 0 80px rgba(0,196,255,0.4), 0 0 160px rgba(255,45,122,0.25), inset 0 0 60px rgba(0,0,0,0.4); }
+    }
+
+    /* continent blobs */
+    .globe::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60px 40px at 30% 45%, rgba(0,255,120,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 80px 50px at 65% 55%, rgba(0,255,120,0.3) 0%, transparent 70%),
+        radial-gradient(ellipse 50px 60px at 50% 25%, rgba(0,255,120,0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 40px 30px at 20% 70%, rgba(0,255,120,0.2) 0%, transparent 70%),
+        radial-gradient(ellipse 35px 25px at 80% 30%, rgba(0,255,120,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: continents 20s linear infinite;
+    }
+    @keyframes continents {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* latitude lines */
+    .globe::after {
+      content: '';
+      position: absolute; inset: -20%;
+      border-radius: 50%;
+      background:
+        repeating-linear-gradient(0deg,
+          transparent 0%, transparent calc(16.6% - 1px),
+          rgba(255,255,255,0.07) calc(16.6% - 1px), rgba(255,255,255,0.07) 16.6%
+        );
+    }
+
+    /* Floating shoe SVG on top of globe */
+    .shoe-float {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -70%) ;
+      width: min(200px, 55vw);
+      filter: drop-shadow(0 10px 30px rgba(255,230,0,0.6)) drop-shadow(0 0 50px rgba(255,45,122,0.5));
+      animation: shoeFloat 3s ease-in-out infinite;
+      z-index: 2;
+    }
+    @keyframes shoeFloat {
+      0%, 100% { transform: translate(-50%,-72%) rotate(-5deg); }
+      50%       { transform: translate(-50%,-80%) rotate(3deg); }
+    }
+
+    /* Hero text */
+    .hero-text {
+      margin-top: 40px;
+      z-index: 2; position: relative;
+    }
+    .hero-eyebrow {
+      font-size: 12px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--yellow); margin-bottom: 10px;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 10vw, 96px);
+      line-height: .95;
+      letter-spacing: 2px;
+    }
+    .hero-title .line2 {
+      background: linear-gradient(90deg, var(--pink), var(--yellow), var(--blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      margin-top: 14px;
+      font-size: 15px; color: rgba(255,255,255,0.6);
+      max-width: 380px; margin-inline: auto;
+    }
+    .hero-cta {
+      margin-top: 28px;
+      display: inline-block;
+      padding: 16px 42px;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      color: var(--purple);
+      font-weight: 700; font-size: 15px; letter-spacing: 2px;
+      text-decoration: none; text-transform: uppercase;
+      border-radius: 50px;
+      box-shadow: 0 0 40px rgba(255,45,122,0.5);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .hero-cta:hover { transform: scale(1.05); box-shadow: 0 0 60px rgba(255,45,122,0.8); }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.3);
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+    .scroll-arrow { width: 16px; height: 16px; border-right: 2px solid rgba(255,255,255,0.3); border-bottom: 2px solid rgba(255,255,255,0.3); transform: rotate(45deg); }
+
+    /* ───── SECTION HEADER ───── */
+    .sec-head {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .sec-eyebrow {
+      font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 10px;
+    }
+    .sec-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 6vw, 64px);
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--white), var(--yellow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ───── COLLAB BAND ───── */
+    .collab-band {
+      background: linear-gradient(90deg, var(--pink), var(--yellow), var(--blue), var(--pink));
+      background-size: 300% 100%;
+      animation: bandScroll 4s linear infinite;
+      padding: 12px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    @keyframes bandScroll { from{background-position:0% 50%} to{background-position:100% 50%} }
+    .collab-band span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px; letter-spacing: 4px; color: var(--purple);
+      margin: 0 30px;
+    }
+
+    /* ───── PRODUCTS SECTION ───── */
+    #products {
+      padding: 90px 5%;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 30px;
+    }
+
+    /* product card */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(255,45,122,0.35);
+      border-color: var(--pink);
+    }
+    .card-img {
+      width: 100%; aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 90px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* unique gradient bg per card via nth-child */
+    .card:nth-child(1) .card-img { background: linear-gradient(135deg, #ff6fb7 0%, #ffd6f5 100%); }
+    .card:nth-child(2) .card-img { background: linear-gradient(135deg, #ffe55c 0%, #ffd166 100%); }
+    .card:nth-child(3) .card-img { background: linear-gradient(135deg, #63e6ff 0%, #7fd6ff 100%); }
+    .card:nth-child(4) .card-img { background: linear-gradient(135deg, #b17fff 0%, #e0bfff 100%); }
+    .card:nth-child(5) .card-img { background: linear-gradient(135deg, #ff8c5c 0%, #ffd4b8 100%); }
+    .card:nth-child(6) .card-img { background: linear-gradient(135deg, #5cffc0 0%, #b8ffe0 100%); }
+    .card-img .shoe-emoji {
+      animation: cardShoe 3s ease-in-out infinite;
+      display: block;
+    }
+    @keyframes cardShoe { 0%,100%{transform:rotate(-5deg) scale(1)} 50%{transform:rotate(5deg) scale(1.05)} }
+
+    .collab-tag {
+      position: absolute; top: 14px; right: 14px;
+      background: var(--purple);
+      color: var(--yellow);
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      padding: 4px 12px; border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .card-body { padding: 20px; }
+    .card-name {
+      font-weight: 700; font-size: 16px; margin-bottom: 4px;
+    }
+    .card-collab {
+      font-size: 11px; color: var(--pink); letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 14px;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      background: linear-gradient(90deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .btn-detail {
+      background: linear-gradient(135deg, var(--pink), var(--blue));
+      border: none; color: #fff;
+      padding: 9px 20px; border-radius: 50px;
+      font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-detail:hover { transform: scale(1.06); box-shadow: 0 0 20px rgba(0,196,255,0.5); }
+
+    /* ───── MODAL ───── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(26,0,51,0.88);
+      backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+      padding: 20px;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: linear-gradient(160deg, #2a0050, #1a0033);
+      border: 1px solid rgba(255,45,122,0.3);
+      border-radius: 28px;
+      padding: 36px;
+      max-width: 460px; width: 100%;
+      position: relative;
+      transform: scale(.9) translateY(20px);
+      transition: transform .3s;
+      box-shadow: 0 0 80px rgba(255,45,122,0.3);
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-close {
+      position: absolute; top: 18px; right: 18px;
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.08); border: none;
+      border-radius: 50%; color: #fff; font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .modal-close:hover { background: var(--pink); }
+
+    .modal-shoe { font-size: 80px; text-align: center; margin-bottom: 16px; }
+    .modal-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px; letter-spacing: 2px; text-align: center;
+      background: linear-gradient(90deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .modal-collab {
+      text-align: center; font-size: 12px; color: var(--blue);
+      letter-spacing: 2px; text-transform: uppercase; margin: 6px 0 20px;
+    }
+    .modal-details {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 24px;
+    }
+    .detail-box {
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px; padding: 14px;
+      text-align: center;
+    }
+    .detail-label { font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.4); margin-bottom: 4px; text-transform: uppercase; }
+    .detail-val { font-weight: 700; font-size: 15px; }
+    .modal-price-big {
+      text-align: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 52px;
+      background: linear-gradient(90deg, var(--pink), var(--yellow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 22px;
+    }
+    .modal-actions {
+      display: flex; gap: 12px;
+    }
+    .btn-order {
+      flex: 1;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      border: none; color: var(--purple);
+      padding: 14px; border-radius: 50px;
+      font-weight: 700; font-size: 14px; letter-spacing: 1px;
+      cursor: pointer; text-transform: uppercase;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-order:hover { transform: scale(1.03); box-shadow: 0 0 30px rgba(255,230,0,0.5); }
+    .btn-wa {
+      flex: 1;
+      background: #25d366;
+      border: none; color: #fff;
+      padding: 14px; border-radius: 50px;
+      font-weight: 700; font-size: 14px; letter-spacing: 1px;
+      cursor: pointer; text-transform: uppercase;
+      transition: transform .15s;
+    }
+    .btn-wa:hover { transform: scale(1.03); }
+
+    /* size chips */
+    .sizes {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px;
+    }
+    .size-chip {
+      padding: 6px 14px;
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+    }
+    .size-chip:hover, .size-chip.active {
+      background: var(--pink); border-color: var(--pink); color: #fff;
+    }
+
+    /* ───── ORDER SECTION ───── */
+    #order {
+      padding: 90px 5%;
+      text-align: center;
+    }
+    .order-card {
+      max-width: 560px; margin-inline: auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px; padding: 50px 40px;
+    }
+    .order-card p {
+      color: rgba(255,255,255,0.6); margin-bottom: 30px; line-height: 1.7;
+    }
+    .order-options {
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+    }
+    .order-btn {
+      padding: 16px 32px; border-radius: 50px; border: none;
+      font-weight: 700; font-size: 15px; letter-spacing: 1px;
+      cursor: pointer; text-transform: uppercase;
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none; display: inline-block;
+    }
+    .order-btn.wa  { background: #25d366; color: #fff; }
+    .order-btn.ig  { background: linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7); color: #fff; }
+    .order-btn.tt  { background: #010101; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .order-btn:hover { transform: scale(1.06); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+    /* ───── SOCMED SECTION ───── */
+    #socmed {
+      padding: 90px 5%;
+    }
+    .socmed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px; max-width: 900px; margin-inline: auto;
+    }
+    .socmed-card {
+      border-radius: 24px; padding: 36px 28px; text-align: center;
+      transition: transform .2s;
+    }
+    .socmed-card:hover { transform: translateY(-6px); }
+    .socmed-card.ig { background: linear-gradient(135deg,#f9ce34 0%,#ee2a7b 50%,#6228d7 100%); }
+    .socmed-card.tt { background: linear-gradient(135deg,#010101,#69c9d0); border: 1px solid rgba(255,255,255,0.15); }
+    .socmed-card.wa { background: linear-gradient(135deg,#128c7e,#25d366); }
+    .socmed-card.yt { background: linear-gradient(135deg,#c4302b,#ff0000); }
+    .soc-icon { font-size: 48px; margin-bottom: 14px; display: block; }
+    .soc-name { font-family: 'Bebas Neue',sans-serif; font-size: 26px; letter-spacing: 2px; }
+    .soc-handle { font-size: 13px; opacity: .8; margin-top: 4px; }
+    .soc-link {
+      display: inline-block; margin-top: 16px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      padding: 8px 22px; border-radius: 50px;
+      text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      transition: background .2s;
+    }
+    .soc-link:hover { background: rgba(255,255,255,0.35); }
+
+    /* ───── TYPES / ABOUT ───── */
+    #types {
+      padding: 90px 5%;
+    }
+    .types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px; max-width: 1000px; margin-inline: auto;
+    }
+    .type-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 32px 24px; text-align: center;
+      transition: transform .2s, border-color .2s;
+    }
+    .type-card:hover { transform: translateY(-6px); border-color: var(--blue); }
+    .type-icon { font-size: 48px; margin-bottom: 14px; }
+    .type-name { font-family: 'Bebas Neue',sans-serif; font-size: 22px; letter-spacing: 2px; margin-bottom: 8px; }
+    .type-desc { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+    /* ───── FOOTER ───── */
+    footer {
+      background: rgba(0,0,0,0.4);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 40px 5%;
+      text-align: center;
+    }
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px; letter-spacing: 4px;
+      background: linear-gradient(90deg, var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    footer p { font-size: 13px; color: rgba(255,255,255,0.35); margin-top: 10px; }
+
+    /* ───── RESPONSIVE ───── */
+    @media(max-width: 520px) {
+      nav { padding: 14px 20px; }
+      .brand-name { font-size: 22px; }
+      .modal { padding: 28px 22px; }
+      .modal-details { grid-template-columns: 1fr; }
+      .modal-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="brand" href="#home">
+    <div class="brand-logo">GS</div>
+    <span class="brand-name">GUSDARA SHOES</span>
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- FULL-SCREEN OVERLAY MENU -->
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <ul class="overlay-menu">
+      <li><a href="#order" class="nav-link">Order <span class="badge">NEW</span></a></li>
+      <li><a href="#https://www.instagram.com/wiefelo?igsh=NzVtcG1wamd4bzd0" class="nav-link">Our Sosmed</a></li>
+      <li><a href="#products" class="nav-link">Jenis Sepatu</a></li>
+      <li><a href="#types" class="nav-link">Detail &amp; About</a></li>
+    </ul>
+    <div class="overlay-socials">
+      <a class="soc-pill" href="#">Instagram</a>
+      <a class="soc-pill" href="#">TikTok</a>
+      <a class="soc-pill" href="#">WhatsApp</a>
+    </div>
+    <p class="overlay-tagline">Wear the World · Gusdara Shoes</p>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<section id="home">
+  <div class="stars" id="stars"></div>
+  <div class="globe-wrap">
+    <div class="globe" id="globe">
+      <!-- floating shoe SVG -->
+      <svg class="shoe-float" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- sole -->
+        <ellipse cx="100" cy="105" rx="88" ry="12" fill="#FF2D7A" opacity=".9"/>
+        <!-- midsole -->
+        <path d="M15 98 Q30 88 100 88 Q170 88 185 98 L180 105 Q100 115 20 105 Z" fill="#FFE600"/>
+        <!-- upper body -->
+        <path d="M20 98 C20 75 40 60 80 55 L130 50 C155 48 175 62 180 75 L182 88 C160 82 40 82 20 88 Z" fill="#FFFFFF"/>
+        <!-- toe cap -->
+        <path d="M20 98 C20 75 35 62 70 57 L80 55 C50 58 28 75 18 95 Z" fill="#FF2D7A"/>
+        <!-- swoosh-like stripe -->
+        <path d="M60 92 Q90 65 145 60 L150 64 Q100 72 68 96 Z" fill="#00C4FF" opacity=".9"/>
+        <!-- laces -->
+        <line x1="90" y1="70" x2="90" y2="88" stroke="#1A0033" stroke-width="2"/>
+        <line x1="105" y1="67" x2="105" y2="86" stroke="#1A0033" stroke-width="2"/>
+        <line x1="120" y1="64" x2="120" y2="84" stroke="#1A0033" stroke-width="2"/>
+        <path d="M88 78 Q97 74 107 78" stroke="#1A0033" stroke-width="1.5" fill="none"/>
+        <path d="M103 74 Q112 70 122 74" stroke="#1A0033" stroke-width="1.5" fill="none"/>
+        <!-- tongue -->
+        <path d="M83 56 Q90 52 100 52 Q108 52 112 58 L110 72 Q100 68 88 70 Z" fill="#FFE600"/>
+        <!-- heel tab -->
+        <rect x="170" y="68" width="10" height="20" rx="5" fill="#FF2D7A"/>
+        <!-- sole bottom detail -->
+        <path d="M20 105 Q60 112 100 112 Q140 112 180 105" stroke="#B80050" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <div class="hero-text">
+      <p class="hero-eyebrow">✦ New Collection 2025 ✦</p>
+      <h1 class="hero-title">WEAR THE<br><span class="line2">WORLD</span></h1>
+      <p class="hero-sub">Sepatu buat kamu yang nggak mau biasa. Koleksi eksklusif K-Pop collab — cuma di Gusdara!</p>
+      <a href="#products" class="hero-cta">Lihat Koleksi →</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-arrow"></div>SCROLL</div>
+</section>
+
+<!-- COLLAB BAND -->
+<div class="collab-band">
+  <span>★ BLACKPINK COLLAB</span>
+  <span>★ BABYMONSTER COLLAB</span>
+  <span>★ CORTIS COLLAB</span>
+  <span>★ AESPA COLLAB</span>
+  <span>★ TWICE COLLAB</span>
+  <span>★ BLACKPINK COLLAB</span>
+  <span>★ BABYMONSTER COLLAB</span>
+  <span>★ CORTIS COLLAB</span>
+  <span>★ AESPA COLLAB</span>
+  <span>★ TWICE COLLAB</span>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="sec-head">
+    <p class="sec-eyebrow">✦ Koleksi Terbaru</p>
+    <h2 class="sec-title">PILIH SEPATUMU</h2>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- ORDER -->
+<section id="order">
+  <div class="sec-head">
+    <p class="sec-eyebrow">✦ Gampang Banget</p>
+    <h2 class="sec-title">CARA ORDER</h2>
+  </div>
+  <div class="order-card">
+    <p>Pesan langsung via WhatsApp, Instagram, atau TikTok kami. Admin siap respon cepat 09.00–21.00 WIB. Bayar setelah konfirmasi, kirim ke seluruh Indonesia! 🚀</p>
+    <div class="order-options">
+      <a href="https://wa.me/62812345678" target="_blank" class="order-btn wa">💬 WhatsApp</a>
+      <a href="#" class="order-btn ig">📸 Instagram DM</a>
+      <a href="#" class="order-btn tt">🎵 TikTok</a>
+    </div>
+  </div>
+</section>
+
+<!-- SOSMED -->
+<section id="socmed">
+  <div class="sec-head">
+    <p class="sec-eyebrow">✦ Follow Us</p>
+    <h2 class="sec-title">OUR SOSMED</h2>
+  </div>
+  <div class="socmed-grid">
+    <div class="socmed-card ig">
+      <span class="soc-icon">📸</span>
+      <div class="soc-name">Instagram</div>
+      <div class="soc-handle">@gusdara.shoes</div>
+      <a class="soc-link" href="#">Follow</a>
+    </div>
+    <div class="socmed-card tt">
+      <span class="soc-icon">🎵</span>
+      <div class="soc-name">TikTok</div>
+      <div class="soc-handle">@gusdarashoes</div>
+      <a class="soc-link" href="#">Follow</a>
+    </div>
+    <div class="socmed-card wa">
+      <span class="soc-icon">💬</span>
+      <div class="soc-name">WhatsApp</div>
+      <div class="soc-handle">+62 812-345-678</div>
+      <a class="soc-link" href="https://wa.me/62812345678">Chat</a>
+    </div>
+    <div class="socmed-card yt">
+      <span class="soc-icon">▶️</span>
+      <div class="soc-name">YouTube</div>
+      <div class="soc-handle">Gusdara Shoes Official</div>
+      <a class="soc-link" href="#">Subscribe</a>
+    </div>
+  </div>
+</section>
+
+<!-- TYPES / DETAIL -->
+<section id="types">
+  <div class="sec-head">
+    <p class="sec-eyebrow">✦ Kenali Produk Kami</p>
+    <h2 class="sec-title">JENIS &amp; DETAIL</h2>
+  </div>
+  <div class="types-grid">
+    <div class="type-card">
+      <div class="type-icon">👟</div>
+      <div class="type-name">Sneakers</div>
+      <p class="type-desc">Ringan, stylish, cocok buat daily wear dan hang out bareng squad.</p>
+    </div>
+    <div class="type-card">
+      <div class="type-icon">🥾</div>
+      <div class="type-name">Boots</div>
+      <p class="type-desc">Bold &amp; edgy. Paduin sama oversized jacket biar makin cuan vibes-nya.</p>
+    </div>
+    <div class="type-card">
+      <div class="type-icon">🩴</div>
+      <div class="type-name">Sandals</div>
+      <p class="type-desc">Casual chic. Santai tapi tetep on-point buat photos di feed.</p>
+    </div>
+    <div class="type-card">
+      <div class="type-icon">👠</div>
+      <div class="type-name">Platform</div>
+      <p class="type-desc">Ketinggian ekstra, confidence ekstra. Favorit para idol K-Pop!</p>
+    </div>
+    <div class="type-card">
+      <div class="type-icon">🏃</div>
+      <div class="type-name">Running</div>
+      <p class="type-desc">Teknologi sol khusus buat kamu yang aktif &amp; suka olahraga outdoor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">GUSDARA SHOES</div>
+  <p>© 2025 Gusdara Shoes · Made with 💖 for youth who dare to stand out</p>
+  <p style="margin-top:6px;font-size:11px;">Jakarta, Indonesia · gusdara.shoes@gmail.com</p>
+</footer>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-shoe" id="mShoe"></div>
+    <div class="modal-name" id="mName"></div>
+    <div class="modal-collab" id="mCollab"></div>
+    <div class="modal-price-big" id="mPrice"></div>
+    <div class="modal-details" id="mDetails"></div>
+    <div class="sizes" id="mSizes"></div>
+    <div class="modal-actions">
+      <button class="btn-order" id="mOrder">🛒 Order Sekarang</button>
+      <button class="btn-wa" id="mWa">💬 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STARS ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;
+    animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*2}s;
+    opacity:${0.2+Math.random()*0.8};width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;`;
+  starsEl.appendChild(s);
+}
+
+// ── MENU TOGGLE ──
+const menuBtn = document.getElementById('menuBtn');
+const overlay = document.getElementById('overlay');
+menuBtn.addEventListener('click', () => {
+  const open = overlay.classList.toggle('open');
+  menuBtn.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+overlay.querySelectorAll('.nav-link, .soc-pill').forEach(a =>
+  a.addEventListener('click', () => {
+    overlay.classList.remove('open');
+    menuBtn.classList.remove('open');
+    document.body.style.overflow = '';
+  })
+);
+
+// ── PRODUCT DATA ──
+const products = [
+  { emoji:'👟', name:'Blink Sneaker', collab:'BLACKPINK COLLAB', price:'Rp 589.000',
+    material:'Mesh Premium', sole:'Rubber Air', color:'Pink & Black', weight:'280g',
+    sizes:[36,37,38,39,40,41,42], desc:'Terinspirasi dari energi panggung BLACKPINK. Warna pink bold dengan aksen hitam glossy.' },
+  { emoji:'🥾', name:'Monster Boots', collab:'BABYMONSTER COLLAB', price:'Rp 729.000',
+    material:'Synthetic Leather', sole:'Chunky EVA', color:'Yellow & Purple', weight:'420g',
+    sizes:[36,37,38,39,40,41,42,43], desc:'Buat yang mau tampil beda & edgy. Chunky sole khas K-Pop aesthetic.' },
+  { emoji:'👟', name:'Cortex Wave', collab:'CORTEX COLLAB', price:'Rp 499.000',
+    material:'Knit Stretch', sole:'Wave Foam', color:'Sky Blue & White', weight:'250g',
+    sizes:[36,37,38,39,40,41,42], desc:'Ultralight sneaker dengan wave sole technology. Perfect buat daily moves.' },
+  { emoji:'👠', name:'Aespa Platform', collab:'AESPA COLLAB', price:'Rp 639.000',
+    material:'PU Leather', sole:'Platform 5cm', color:'Silver & Purple', weight:'340g',
+    sizes:[36,37,38,39,40,41], desc:'Futuristic platform heels. Terinspirasi dari dunia ae-aespa yang cyber & glam.' },
+  { emoji:'🩴', name:'Twice Summer', collab:'TWICE COLLAB', price:'Rp 279.000',
+    material:'EVA Foam', sole:'Anti-slip', color:'Rainbow Pastel', weight:'180g',
+    sizes:[36,37,38,39,40,41,42], desc:'Colorful summer sandal. Cheerful pastel palette cocok buat hari-hari cerah.' },
+  { emoji:'🏃', name:'Gusdara Pro Run', collab:'GUSDARA ORIGINAL', price:'Rp 459.000',
+    material:'Flyknit', sole:'Carbon Spring', color:'Neon Green & Black', weight:'220g',
+    sizes:[38,39,40,41,42,43,44], desc:'Performance running shoe dengan carbon spring technology. PB baru nungguin kamu!' },
+];
+
+// ── BUILD CARDS ──
+const grid = document.getElementById('productsGrid');
+products.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-img">
+      <span class="shoe-emoji" style="animation-delay:${i*0.3}s">${p.emoji}</span>
+      <span class="collab-tag">${p.collab}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${p.name}</div>
+      <div class="card-collab">${p.collab}</div>
+      <div class="card-footer">
+        <span class="card-price">${p.price}</span>
+        <button class="btn-detail" data-idx="${i}">Detail →</button>
+      </div>
+    </div>`;
+  grid.appendChild(card);
+});
+
+// ── MODAL ──
+const modalOverlay = document.getElementById('modalOverlay');
+const modalClose   = document.getElementById('modalClose');
+
+function openModal(idx) {
+  const p = products[idx];
+  document.getElementById('mShoe').textContent  = p.emoji;
+  document.getElementById('mName').textContent  = p.name;
+  document.getElementById('mCollab').textContent = '★ ' + p.collab + ' ★';
+  document.getElementById('mPrice').textContent = p.price;
+  document.getElementById('mDetails').innerHTML = `
+    <div class="detail-box"><div class="detail-label">Material</div><div class="detail-val">${p.material}</div></div>
+    <div class="detail-box"><div class="detail-label">Outsole</div><div class="detail-val">${p.sole}</div></div>
+    <div class="detail-box"><div class="detail-label">Warna</div><div class="detail-val">${p.color}</div></div>
+    <div class="detail-box"><div class="detail-label">Berat</div><div class="detail-val">${p.weight}</div></div>
+  `;
+  // sizes
+  const sizesEl = document.getElementById('mSizes');
+  sizesEl.innerHTML = p.sizes.map(s =>
+    `<span class="size-chip" onclick="this.closest('.sizes').querySelectorAll('.size-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active')">${s}</span>`
+  ).join('');
+
+  document.getElementById('mOrder').onclick = () =>
+    window.open(`https://wa.me/62812345678?text=Halo+Gusdara!+Saya+mau+order+${encodeURIComponent(p.name)}+${p.collab}`, '_blank');
+  document.getElementById('mWa').onclick = () =>
+    window.open(`https://wa.me/62812345678?text=Halo+Gusdara!+Info+lebih+lanjut+tentang+${encodeURIComponent(p.name)}`, '_blank');
+
+  modalOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('productsGrid').addEventListener('click', e => {
+  const btn = e.target.closest('.btn-detail');
+  if (btn) openModal(+btn.dataset.idx);
+});
+
+function closeModal() {
+  modalOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
